@@ -31,13 +31,15 @@
      to any of the spacing tokens above has to move that with it — which is
      exactly what deriving it does.
 
-     It is derived from the spacing but not from the count, so hiding an entry
-     has to be followed here too: five entries while Resume is commented out of
-     src/data/siteContent.js, so 5 hit areas, 3 within-group gaps and the one
-     group gap. Left at six it lifts the button 60px too far and lands it on
-     the logo. Restore the commented line with that entry. */
-  /* --rail-nav-height: calc(6 * var(--rail-hit) + 4 * var(--rail-gap) + var(--rail-group-gap)); */
-  --rail-nav-height: calc(5 * var(--rail-hit) + 3 * var(--rail-gap) + var(--rail-group-gap));
+     It is derived from the spacing but not from the count, so adding or hiding
+     an entry has to be followed here too: six entries while Resume is
+     commented out of src/data/siteContent.js — About, Now, Projects, Contact,
+     then GitHub and LinkedIn — so 6 hit areas, 4 within-group gaps and the one
+     group gap. Left one entry short it lifts the button 60px too far and lands
+     it on the logo; left one long it leaves a gap under it. Restore the
+     commented line with the Resume entry, which makes it seven. */
+  /* --rail-nav-height: calc(7 * var(--rail-hit) + 5 * var(--rail-gap) + var(--rail-group-gap)); */
+  --rail-nav-height: calc(6 * var(--rail-hit) + 4 * var(--rail-gap) + var(--rail-group-gap));
 
   /* The content inset. Wide enough that the rail never sits over the text, and
      the same on every route so the left edge does not move as you navigate. */
@@ -169,10 +171,10 @@ html[data-theme='dark'] {
   display: flex;
 }
 
-/* The three that hand you something — a file, or somewhere else — sit apart
-   from the three pages of the site. The gap is on the first of them rather
-   than on every one, so Resume, GitHub and LinkedIn stay a normal 12px apart
-   from each other.
+/* The entries that hand you something — a file, or somewhere else — sit apart
+   from the pages of the site. The gap is on the first of them rather than on
+   every one, so Resume, GitHub and LinkedIn stay a normal 12px apart from each
+   other.
 
    Space, and only space. The hairline that used to sit here is gone: a rule
    between two groups of icons is one more thing drawn on a page that is
@@ -271,15 +273,15 @@ html[data-theme='dark'] {
 
 /* ------------------------------------------------- the opening's rail --- */
 
-/* While the opening owns the screen the six entries are not painted and not
+/* While the opening owns the screen the entries are not painted and not
    reachable, and the theme button is carried up to sit directly under the
    logo. So the opening shows the logo and the theme control and nothing else:
    no column of invisible buttons holding a gap open down the left edge.
 
    The entries keep their space in the layout — the button is moved by a
    transform rather than by the box collapsing — which is what lets the two
-   animate. On handover the nav fades in at its full height, all six at once,
-   and the button slides down into place over the same 320ms. Nothing is
+   animate. On handover the nav fades in at its full height, all of them at
+   once, and the button slides down into place over the same 320ms. Nothing is
    revealed icon by icon, because nothing here is driven by scroll position. */
 .site-rail[data-dormant='true'] .site-rail-nav {
   opacity: 0;
@@ -327,7 +329,8 @@ html[data-theme='dark'] {
 /* The row of controls. On a 320px screen seven 44px targets and their gaps are
    wider than the viewport, so the row scrolls sideways: the tap targets stay
    44px, the icons stay 28px, and nothing is squeezed, stacked onto a second
-   line or swapped back to words. */
+   line or swapped back to words. Six fit without scrolling; the /now entry is
+   what takes it back over the edge. */
 .site-topbar-row {
   display: flex;
   align-items: center;
@@ -398,7 +401,7 @@ html[data-theme='dark'] {
 }
 
 /* The theme button at this width. Last in the row, after the 8px group gap, and
-   the same 44px target as the six beside it. Its name is in the .sr-only span
+   the same 44px target as the entries beside it. Its name is in the .sr-only span
    inside the button, so it still announces. */
 .site-topbar-theme {
   display: inline-flex;

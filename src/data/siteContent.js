@@ -29,8 +29,8 @@ const CARELINK_DEMO = {
 }
 
 export const siteContent = {
-  // The six entries in the nav — five while Resume is commented out below — in
-  // the order the rail and the compact bar both render them. The logo is not
+  // The seven entries in the nav — six while Resume is commented out below —
+  // in the order the rail and the compact bar both render them. The logo is not
   // one of them: it is what returns to the opening, so there is no Home entry.
   // The theme button is not one either — it is a button, not a destination, and
   // SiteNav renders it after this list.
@@ -50,10 +50,10 @@ export const siteContent = {
   //           current: GitHub and LinkedIn are not pages of this site and must
   //           not pose as the one you are on.
   //
-  // `group` is the spacing, and now also the grouping: the three pages of the
-  // site first, then the three entries that hand you something — a file, or
-  // somewhere else. Resume moved out of the first group with that change; it
-  // belongs with the other two actions, not between Projects and Contact.
+  // `group` is the spacing, and now also the grouping: the pages of the site
+  // first, then the entries that hand you something — a file, or somewhere
+  // else. Resume moved out of the first group with that change; it belongs
+  // with the other two actions, not between Projects and Contact.
   nav: {
     items: [
       {
@@ -63,6 +63,9 @@ export const siteContent = {
         match: ['/about', '/experience'],
         group: 'pages',
       },
+      // Between About and Projects, as the open shelf it is: what I am reading,
+      // watching and listening to belongs with the person, not with the work.
+      { id: 'now', label: 'Now', to: '/now', match: ['/now'], group: 'pages' },
       { id: 'projects', label: 'Projects', to: '/projects', match: ['/projects'], group: 'pages' },
       { id: 'contact', label: 'Contact', to: '/contact', match: ['/contact'], group: 'pages' },
       // Resume is hidden for now: commented out rather than removed, so

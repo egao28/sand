@@ -11,6 +11,7 @@ import CustomCursor from './components/CustomCursor.jsx'
 import { SiteRail, SiteTopBar } from './components/SiteNav.jsx'
 import HomePage from './pages/HomePage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
+import NowPage from './pages/NowPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import ProjectDetailPage from './pages/ProjectDetailPage.jsx'
 import ExperienceDetailPage from './pages/ExperienceDetailPage.jsx'
@@ -154,6 +155,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<HomePage handedOver={handedOver} />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/now" element={<NowPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/proxima" element={<ProximaDetailPage />} />
           <Route path="/projects/almabot" element={<AlmabotDetailPage />} />

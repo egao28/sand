@@ -26,9 +26,13 @@ import {
   THEME_SUN_CORE,
   THEME_SUN_RAY,
   THEME_SUN_RAY_ANGLES,
+  TREE_BAUBLES,
+  TREE_BAUBLE_RADIUS,
+  TREE_OUTLINE,
+  TREE_TRUNK,
 } from './iconPaths.js'
 
-/* Seven inline SVGs: one per nav entry, plus the theme button's two symbols.
+/* One inline SVG per nav entry, plus the theme button's two symbols.
  *
  * None of them animates itself. Each exposes the parts that move as their own
  * groups or as a `d` the stylesheet can swap, and nav-icons.css transitions
@@ -38,7 +42,7 @@ import {
  * a transition half-way is something the browser already does smoothly.
  *
  * Every icon is 64x64 and `aria-hidden`: the control's own label is the
- * accessible name. All seven are drawn on the same fixed centre — nothing is
+ * accessible name. All of them are drawn on the same fixed centre — nothing is
  * cropped to its own ink and no state gets a canvas of its own — so the drawing
  * under the pointer never jumps between the two states.
  *
@@ -219,6 +223,34 @@ function GithubIcon({ size }) {
   )
 }
 
+function NowIcon({ size }) {
+  return (
+    <svg className="nav-icon nav-icon--now" {...svgProps(size)}>
+      {/* The tree. Outside the group below and carrying no transform of its
+          own: the hover adds ornaments to the drawing that is already there,
+          and the outline itself does not move, grow or change shape under
+          them. */}
+      <path d={TREE_OUTLINE} {...strokeProps} />
+      <path d={TREE_TRUNK} {...strokeProps} />
+
+      {/* The three baubles, as one group so one opacity fades all three
+          together rather than three of them arriving in sequence. Hollow —
+          stroked at the shared 2.4, never filled. */}
+      <g className="nav-icon-tree-baubles">
+        {TREE_BAUBLES.map((bauble) => (
+          <circle
+            key={`${bauble.cx}-${bauble.cy}`}
+            cx={bauble.cx}
+            cy={bauble.cy}
+            r={TREE_BAUBLE_RADIUS}
+            {...strokeProps}
+          />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 function LinkedinIcon({ size }) {
   return (
     <svg className="nav-icon nav-icon--linkedin" {...svgProps(size)}>
@@ -273,6 +305,7 @@ function ThemeIcon({ theme, size = DESKTOP_ICON_SIZE }) {
 
 const ICONS = {
   about: AboutIcon,
+  now: NowIcon,
   projects: ProjectsIcon,
   resume: ResumeIcon,
   contact: ContactIcon,

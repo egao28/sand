@@ -1,5 +1,5 @@
 /*
-  Icon geometry for the seven nav entries.
+  Icon geometry for the nav entries.
 
   Every outline here is the artwork delivered in
   `website_final_handoff_v6/assets/{light,dark}/svg`, carried over verbatim.
@@ -7,10 +7,14 @@
   against #F2EEE9 — so one set of paths is drawn with `currentColor` and the
   theme supplies the colour. Nothing below is redrawn, re-fitted or cropped.
 
-  All seven share one `0 0 64 64` viewBox, stroke 2.4, round caps and round
+  All of them share one `0 0 64 64` viewBox, stroke 2.4, round caps and round
   joins, exactly as delivered. None is cropped to its own ink or stretched to
   fill the box, and every one is aligned on the same fixed centre, so the
   drawing under the pointer never shifts between the two states.
+
+  Now is the one drawing below that V6 did not deliver: it was added with the
+  /now page, from a reference sheet rather than from an SVG, and is fitted to
+  everything this header describes. See its own note at the foot of the file.
 
   Three of the seven are new in V6 and replace earlier candidates outright:
 
@@ -28,7 +32,7 @@
   four are byte-identical in geometry to what this file already carried.
 */
 
-/** The delivered weight, now shared by all seven — Contact included. */
+/** The delivered weight, shared by every icon — Contact included. */
 export const STROKE_WIDTH = 2.4
 
 // --- About -----------------------------------------------------------------
@@ -168,3 +172,66 @@ export const THEME_MOON =
 export const THEME_SUN_CORE = { cx: 32, cy: 32, radius: 10 }
 export const THEME_SUN_RAY = 'M32 10 L32 15'
 export const THEME_SUN_RAY_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
+
+// --- Now -------------------------------------------------------------------
+// The minimal tree from Now_Page_Claude_Pack/assets/christmas-tree-reference.png.
+//
+// Drawn to this file's conventions rather than traced, because the reference
+// is a comparison sheet of two states rather than a delivered SVG — and
+// because it cannot be traced at this weight. Measured off that sheet, its
+// outline is stroked at 2.2% of the tree's own width; every icon here is
+// stroked at 2.4 on a 64 box, which over a drawing this size is nearer 6%. So
+// what is carried over is the drawing — a two-tier outline with a notch on
+// each side, a short trunk, and three baubles on hover — at the shared weight,
+// with the proportions that depend on that weight re-derived below.
+//
+// The silhouette's own proportions are the reference's, taken from it as
+// ratios: the tree is very slightly taller than it is wide, the notch sits at
+// 51% of the height, the upper tier is three quarters the width of the base,
+// and the notch steps back in by a third of the upper tier's half-width.
+//
+// One closed outline for the foliage, so the whole silhouette is a single
+// stroke with no seam where the tiers meet, and one straight line for the
+// trunk. The outline is symmetric about x=32: from the apex at (32,9) down the
+// right side to (47,29), back in to the notch at (41,29), out again to (52,48)
+// and along the base to the centre, then the mirror of all of it.
+//
+// It fills the 64 box the way the other six do — ink from x=10.8 to 53.2 and
+// y=7.8 to 57.2, half-strokes included — and sits on the same centre, so the
+// drawing under the pointer does not shift between the rail's 40px and the
+// compact bar's 28px.
+//
+// Deliberately absent, because the reference has none of them: a star, lights,
+// colour fill, snow, a pot, a shadow, and any third state. The whole icon is
+// the outline, the trunk, and the three baubles below.
+export const TREE_OUTLINE = 'M32 9 L47 29 L41 29 L52 48 L32 48 L12 48 L23 29 L17 29 Z'
+export const TREE_TRUNK = 'M32 48 L32 56'
+
+/* The hover. Three small hollow circles inside the outline the icon already
+ * has — they fade in where they sit, and the tree itself does not move, grow
+ * or change shape under them.
+ *
+ * Their size is the one thing here that is not the reference's. Scaled down
+ * with everything else they would come to a centreline radius of about 1.2,
+ * and at a 2.4 stroke a ring that small has no hole left in it: it paints as
+ * a solid dot at 40px and as a smudge at 28px. 2.8 is the smallest radius at
+ * which the hole survives the weight — it leaves 1.6 units of paper inside the
+ * ring, a full pixel on the rail — which is what keeps these ornaments and not
+ * the GitHub drawing's filled nodes.
+ *
+ * Their placement is the reference's, as ratios of the tree: one centred on
+ * the upper tier, two on the lower one at a third of the base's half-width out
+ * from the trunk.
+ *
+ * Every position is then checked against the outline as a perpendicular
+ * distance to the edge it is nearest, not by eye, because a ring that grazes
+ * the silhouette reads as a dent in it. Counting the half-stroke on both the
+ * ring and the outline, the tightest clearance of the three is 2.0 units and
+ * the loosest 2.8; none of them reaches the notch line at y=29 or the base at
+ * y=48, and the two lower ones are 6 units apart. */
+export const TREE_BAUBLE_RADIUS = 2.8
+export const TREE_BAUBLES = [
+  { cx: 32, cy: 21.5 },
+  { cx: 25, cy: 40 },
+  { cx: 39, cy: 40 },
+]

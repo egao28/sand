@@ -44,6 +44,7 @@ if (!chrome) {
 const ROUTES = [
   ['/', '.opening-scene'],
   ['/about', '.profile-name'],
+  ['/now', '.now-title'],
   ['/projects', '.worklist-title'],
   ['/projects/proxima', '.project-detail-title'],
   ['/projects/almabot', '.project-detail-title'],
@@ -77,6 +78,7 @@ const CURRENT = [
   ['/about', '/about'],
   ['/experience/sony', '/about'],
   ['/experience/bloom-mcp', '/about'],
+  ['/now', '/now'],
   ['/projects', '/projects'],
   ['/projects/proxima', '/projects'],
   ['/projects/almabot', '/projects'],
@@ -88,6 +90,7 @@ const CURRENT = [
  * current, a download and an external link never can. */
 const RAIL = [
   ['about', 'page'],
+  ['now', 'page'],
   ['projects', 'page'],
   ['contact', 'page'],
   // Resume is hidden for now; uncomment with its nav entry.
@@ -371,6 +374,11 @@ await visit('/about')
 await page.mouse.move(1200, 500)
 await new Promise((r) => setTimeout(r, 400))
 
+/* Deliberately no `now` here. Every other icon moves something, so a bounding
+ * box taken at rest and again on hover is the proof. The tree's baubles fade,
+ * and a box does not change when opacity does — it would report identical
+ * readings and fail an honest geometric check. It gets its own block below,
+ * which reads the opacity and also holds the tree itself still. */
 const MOVERS = {
   about: '.nav-icon-about-arm',
   projects: '.nav-icon-pinwheel',
@@ -403,6 +411,78 @@ for (const [id, sel] of Object.entries(MOVERS)) {
   check(rest !== hovered, `${id} changes on hover (${rest} -> ${hovered})`)
   check(back === rest, `${id} returns to rest when the pointer leaves (${back})`)
 }
+
+/* Now: three baubles fade in, and the tree underneath them does not budge.
+ *
+ * Both halves matter. The brief asks for ornaments appearing inside the
+ * outline the icon already has — not a second drawing, not a tree that grows,
+ * leans or is redrawn under them — so the outline and the trunk are measured
+ * at rest and again on hover and have to come back identical. */
+const treeAtRest = await page.evaluate(() => {
+  const icon = document.querySelector('.site-rail-item--now .nav-icon--now')
+  return {
+    baubles: [...icon.querySelectorAll('.nav-icon-tree-baubles circle')].map((c) => ({
+      fill: getComputedStyle(c).fill,
+      stroke: getComputedStyle(c).stroke,
+    })),
+    opacity: getComputedStyle(icon.querySelector('.nav-icon-tree-baubles')).opacity,
+    // The two fixed paths: the outline and the trunk.
+    shape: [...icon.querySelectorAll(':scope > path')]
+      .map((pathEl) => {
+        const box = pathEl.getBoundingClientRect()
+        return [box.x, box.y, box.width, box.height].map((n) => Math.round(n * 100) / 100).join()
+      })
+      .join(' | '),
+  }
+})
+check(
+  treeAtRest.baubles.length === 3,
+  `the tree carries three baubles (${treeAtRest.baubles.length})`
+)
+check(
+  treeAtRest.baubles.every((c) => c.fill === 'none' && c.stroke !== 'none'),
+  `and all three are hollow rings, not filled dots (${JSON.stringify(treeAtRest.baubles[0])})`
+)
+check(treeAtRest.opacity === '0', `they are not painted at rest (opacity ${treeAtRest.opacity})`)
+
+await page.hover('.site-rail-item--now .site-rail-link')
+await new Promise((r) => setTimeout(r, 600))
+const treeHovered = await page.evaluate(() => {
+  const icon = document.querySelector('.site-rail-item--now .nav-icon--now')
+  return {
+    opacity: getComputedStyle(icon.querySelector('.nav-icon-tree-baubles')).opacity,
+    shape: [...icon.querySelectorAll(':scope > path')]
+      .map((pathEl) => {
+        const box = pathEl.getBoundingClientRect()
+        return [box.x, box.y, box.width, box.height].map((n) => Math.round(n * 100) / 100).join()
+      })
+      .join(' | '),
+  }
+})
+check(treeHovered.opacity === '1', `hovering fades them in (opacity ${treeHovered.opacity})`)
+check(
+  treeHovered.shape === treeAtRest.shape,
+  `and the tree itself does not move or change shape (${treeHovered.shape})`
+)
+
+const treeFocused = await page.evaluate(async () => {
+  const link = document.querySelector('.site-rail-item--now .site-rail-link')
+  const group = document.querySelector('.site-rail-item--now .nav-icon-tree-baubles')
+  link.focus()
+  await new Promise((r) => setTimeout(r, 600))
+  const focused = getComputedStyle(group).opacity
+  link.blur()
+  return focused
+})
+check(treeFocused === '1', `keyboard focus does the same (opacity ${treeFocused})`)
+
+await page.mouse.move(1200, 500)
+await new Promise((r) => setTimeout(r, 600))
+const treeBack = await page.evaluate(
+  () =>
+    getComputedStyle(document.querySelector('.site-rail-item--now .nav-icon-tree-baubles')).opacity
+)
+check(treeBack === '0', `and they fade back out when the pointer leaves (opacity ${treeBack})`)
 
 /* Keyboard focus has to do the same thing the pointer does, or the motion is
  * only there for people using a mouse. */
@@ -1085,8 +1165,8 @@ check(!(await page.$('.opening-scene')), '/about has no opening scene')
 
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
-// console.log('\n# the rail groups three pages, then three actions, then the theme')
-console.log('\n# the rail groups three pages, then two actions, then the theme')
+// console.log('\n# the rail groups five pages, then three actions, then the theme')
+console.log('\n# the rail groups four pages, then two actions, then the theme')
 await visit('/about', 1440, 900)
 const grouping = await page.evaluate(() => {
   const items = [...document.querySelectorAll('.site-rail-item')]
@@ -1114,20 +1194,20 @@ const grouping = await page.evaluate(() => {
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
 // check(
-//   grouping.groups.join(',') === 'pages,pages,pages,tools,tools,tools',
-//   `three pages then three actions (${grouping.groups.join(', ')})`
+//   grouping.groups.join(',') === 'pages,pages,pages,pages,tools,tools,tools',
+//   `four pages then three actions (${grouping.groups.join(', ')})`
 // )
 // check(
-//   grouping.gaps.join(',') === '12,12,24,12,12',
-//   `gaps are 12/12 inside the groups and 24 between them (${grouping.gaps.join(', ')})`
+//   grouping.gaps.join(',') === '12,12,12,24,12,12',
+//   `gaps are 12 inside the groups and 24 between them (${grouping.gaps.join(', ')})`
 // )
 check(
-  grouping.groups.join(',') === 'pages,pages,pages,tools,tools',
-  `three pages then two actions (${grouping.groups.join(', ')})`
+  grouping.groups.join(',') === 'pages,pages,pages,pages,tools,tools',
+  `four pages then two actions (${grouping.groups.join(', ')})`
 )
 check(
-  grouping.gaps.join(',') === '12,12,24,12',
-  `gaps are 12/12 inside the groups and 24 between them (${grouping.gaps.join(', ')})`
+  grouping.gaps.join(',') === '12,12,12,24,12',
+  `gaps are 12 inside the groups and 24 between them (${grouping.gaps.join(', ')})`
 )
 check(grouping.themeGap === 16, `the theme button follows at 16px (${grouping.themeGap}px)`)
 check(
@@ -1153,8 +1233,8 @@ check(rules === 0, `no frame, divider or shadow anywhere in the rail (${rules} f
 
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
-// console.log('\n# the compact bar is seven icons, not a row of words')
-console.log('\n# the compact bar is six icons, not a row of words')
+// console.log('\n# the compact bar is eight icons, not a row of words')
+console.log('\n# the compact bar is seven icons, not a row of words')
 await visit('/about', 390, 844)
 const bar = await page.evaluate(() => {
   const links = [...document.querySelectorAll('.site-topbar-link')]
@@ -1205,14 +1285,14 @@ const bar = await page.evaluate(() => {
 })
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
-// check(bar.count === 7, `seven controls in the bar (${bar.count})`)
-check(bar.count === 6, `six controls in the bar (${bar.count})`)
+// check(bar.count === 8, `eight controls in the bar (${bar.count})`)
+check(bar.count === 7, `seven controls in the bar (${bar.count})`)
 check(bar.logo, 'the original logo is on its own row above them')
 check(bar.visibleText === 0, `none of them paints a word (${bar.visibleText} with text)`)
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
-// check(bar.names === 7, `all seven keep an accessible name (${bar.names})`)
-check(bar.names === 6, `all six keep an accessible name (${bar.names})`)
+// check(bar.names === 8, `all eight keep an accessible name (${bar.names})`)
+check(bar.names === 7, `all seven keep an accessible name (${bar.names})`)
 check(
   bar.hits.every(([w, h]) => w >= 44 && h >= 44),
   `every tap target is at least 44x44 (${bar.hits.map((h) => h.join('x')).join(' ')})`
@@ -1224,11 +1304,11 @@ check(
 // Resume is hidden for now, so the nav is one entry shorter. Restore the
 // commented line and drop the one under it when its entry comes back.
 // check(
-//   bar.gaps.join(',') === '0,0,8,0,0' && bar.themeGap === 8,
+//   bar.gaps.join(',') === '0,0,0,8,0,0' && bar.themeGap === 8,
 //   `8px between the groups and before the theme (${bar.gaps.join(',')} then ${bar.themeGap})`
 // )
 check(
-  bar.gaps.join(',') === '0,0,8,0' && bar.themeGap === 8,
+  bar.gaps.join(',') === '0,0,0,8,0' && bar.themeGap === 8,
   `8px between the groups and before the theme (${bar.gaps.join(',')} then ${bar.themeGap})`
 )
 check(bar.edge === '12px', `12px down each side of the bar (${bar.edge})`)
@@ -1267,12 +1347,10 @@ check(
   `at 320px the targets are still 44px wide (${narrow.hits.join(' ')})`
 )
 check(narrow.rows === 1, `and still on one line (${narrow.rows} line(s))`)
-// Resume is hidden for now, so six controls fit at 320px and there is nothing
-// left to scroll. The two checks above still hold the line that matters — 44px
-// targets, one row. Restore the commented check and drop the one under it when
-// the Resume entry comes back.
-// check(narrow.scrollable, 'the row scrolls sideways instead')
-check(!narrow.scrollable, 'and the six of them fit at 320px without scrolling')
+// Seven 44px targets and their gaps are wider than 320px, so the row scrolls
+// rather than shrinking anything. It went back over that edge when /now was
+// added — six of them used to fit.
+check(narrow.scrollable, 'the row scrolls sideways instead')
 
 console.log('\n# the opening carries the logo and the theme control, and nothing else')
 await visit('/', 1440, 900)
@@ -1288,7 +1366,7 @@ const opening = await page.evaluate(() => {
     themeBelowLogo: Math.round(theme.top - logo.bottom),
   }
 })
-check(opening.navOpacity === '0', `the six entries are not painted (opacity ${opening.navOpacity})`)
+check(opening.navOpacity === '0', `the entries are not painted (opacity ${opening.navOpacity})`)
 check(opening.inert, 'and the nav is inert, so Tab cannot reach them')
 /* Both ends of the range. `< 48` alone passes when the button has been carried
  * *too* far up and is sitting on the logo — a negative gap is still less than
@@ -1323,7 +1401,7 @@ check(
 )
 
 /* A direct visit to a real page never waits for an opening. */
-for (const path of ['/about', '/projects', '/contact', '/experience/sony']) {
+for (const path of ['/about', '/now', '/projects', '/contact', '/experience/sony']) {
   await visit(path, 1440, 900)
   const live = await page.evaluate(() => {
     const nav = document.querySelector('.site-rail-nav')
@@ -1550,8 +1628,8 @@ for (const [w, h] of WIDTHS) {
   check(navs.rail !== navs.bar, `${w}px: rail=${navs.rail} bar=${navs.bar}`)
 }
 
-console.log('\n# one desktop container: /about, /projects and /contact')
-/* The three pages are a layout system or they are three pages that happen to
+console.log('\n# one desktop container: /about, /now, /projects and /contact')
+/* The four pages are a layout system or they are four pages that happen to
  * look alike. What is asserted is the system: one left edge, one top, one gap
  * under the title, one width limit — measured, at both of the widths the brief
  * names, from what actually painted. */
@@ -1580,16 +1658,17 @@ for (const [w, h] of [
   }
 
   const about = await read('/about')
+  const now = await read('/now')
   const projects = await read('/projects')
   const contact = await read('/contact')
-  const all = { about, projects, contact }
+  const all = { about, now, projects, contact }
   const lefts = Object.values(all).map((v) => v.left)
   const tops = Object.values(all).map((v) => v.top)
   const widths = Object.values(all).map((v) => v.width)
 
   check(
     new Set(lefts).size === 1,
-    `${w}px: the three titles start on one left edge (${lefts.join(', ')})`
+    `${w}px: the four titles start on one left edge (${lefts.join(', ')})`
   )
   check(
     Object.values(all).every((v) => v.left === v.shellLeft),
@@ -1599,7 +1678,7 @@ for (const [w, h] of [
   )
   check(
     new Set(tops).size === 1 && tops[0] === 96,
-    `${w}px: all three titles start 96px down (${tops.join(', ')})`
+    `${w}px: all four titles start 96px down (${tops.join(', ')})`
   )
   check(
     new Set(Object.values(all).map((v) => v.gap)).size === 1,

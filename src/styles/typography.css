@@ -13,6 +13,7 @@
     secondary heading     28px/1.25 desktop, 25px/1.25 mobile
     project entry title   30px/1.2  desktop, 26px mobile   (#71)
     experience org        24px/1.25
+    now entry title       24px/1.25 desktop, 22px mobile
 
   Not touched, on purpose: the body sans, the mono used for dates, kickers and
   tags, and the homepage's wind letters, which keep Cormorant Garamond.
@@ -27,6 +28,7 @@
 .project-detail-title,
 .worklist-title,
 .profile-name,
+.now-title,
 .not-found-headline {
   font-size: 40px;
   line-height: 1.15;
@@ -55,9 +57,13 @@
   font-weight: 400;
 }
 
-/* The institution headings in Selected Experience. A smaller item than a
-   project: it is one line of a compact list, not the head of an article. */
-.profile-role-org {
+/* The institution headings in Selected Experience, and the work titles on
+   /now. A smaller item than a project: one line of a compact list, not the
+   head of an article. The /now one is a <p> — the label above it is that
+   entry's heading — but it is the same size of thing, so it takes the same
+   step of the scale rather than a number of its own. */
+.profile-role-org,
+.now-entry-title {
   font-size: 24px;
   line-height: 1.25;
   font-weight: 400;
@@ -78,6 +84,7 @@
   .project-detail-title,
   .worklist-title,
   .profile-name,
+  .now-title,
   .not-found-headline {
     font-size: 32px;
     line-height: 1.2;
@@ -93,5 +100,9 @@
 
   .worklist-entry-title {
     font-size: 26px;
+  }
+
+  .now-entry-title {
+    font-size: 22px;
   }
 }

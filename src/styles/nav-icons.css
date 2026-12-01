@@ -1,5 +1,5 @@
 /*
-  Hover and focus motion for the seven nav icons, to the V6 timings.
+  Hover and focus motion for the nav icons, to the V6 timings.
 
   All of it is CSS transitions on parts of the inline SVGs, driven by the state
   of the control they sit in. That is deliberate: a transition plays once on
@@ -13,8 +13,13 @@
   320ms (or 280, 300, 260) going in and 200ms coming back, as delivered.
 
       About     320ms      Resume    300ms
-      Projects  280ms      GitHub    320ms
-      Contact   320ms      LinkedIn  260ms
+      Now       180ms      GitHub    320ms
+      Projects  280ms      LinkedIn  260ms
+      Contact   320ms
+
+  Now is the one entry V6 did not deliver a pair of files for; its 180ms is
+  set here rather than carried over, and is the shortest because nothing in
+  that icon travels.
 
   Nothing here swaps one file for another, cross-fades two bitmaps, or scales a
   closed envelope up to pass for an open one. Each icon moves the part that
@@ -55,6 +60,28 @@
 .nav-control:focus-visible .nav-icon-about-arm {
   d: var(--arm-raised);
   transition-duration: 320ms;
+}
+
+/* --- Now: three baubles fade in on the tree, 180ms ---------------------- */
+
+/* The tree is outside this group and has no transition of its own, which is
+   the point: the outline and the trunk do not move, grow, bend or change
+   shape. The whole hover is three hollow rings appearing inside a silhouette
+   that is already drawn, and they arrive together rather than one at a time.
+
+   180ms in, the shared 200ms back — a shorter entry than the six above
+   because nothing here travels; it is the lightest motion in the rail, as it
+   should be for ornaments on a drawing that stays put. It plays once and
+   holds: there is no loop, no blink and no second state. */
+.nav-icon-tree-baubles {
+  opacity: 0;
+  transition: opacity var(--leave) var(--ease-out);
+}
+
+.nav-control:hover .nav-icon-tree-baubles,
+.nav-control:focus-visible .nav-icon-tree-baubles {
+  opacity: 1;
+  transition-duration: 180ms;
 }
 
 /* --- Projects: the pinwheel turns 24 degrees, 280ms ---------------------- */
@@ -199,6 +226,7 @@
      function and the current-page state: every control still works, still
      focuses visibly and still says which page you are on. */
   .nav-icon-about-arm,
+  .nav-icon-tree-baubles,
   .nav-icon-pinwheel,
   .nav-icon-resume-page,
   .nav-icon-contact-letter,
@@ -236,6 +264,14 @@
   .nav-control:hover .nav-icon-contact-rim,
   .nav-control:focus-visible .nav-icon-contact-rim {
     opacity: 1;
+  }
+
+  /* The baubles stay off. A fade is not travel, but nothing in the rail
+     should change when motion has been turned down — and the tree on its own
+     is already the whole of what the icon has to say. */
+  .nav-control:hover .nav-icon-tree-baubles,
+  .nav-control:focus-visible .nav-icon-tree-baubles {
+    opacity: 0;
   }
 
   .nav-control:hover .nav-icon-contact-wings,
