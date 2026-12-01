@@ -31,10 +31,14 @@
 
   Deliberately mixed, and deliberately not done in CSS: a global
   `text-transform: lowercase` would take the proper nouns down with everything
-  else. The labels, the notes, `lately`, `updated` and the credit are written
-  lowercase here because that is how they are meant to read; titles and
-  creators are written the way their names are actually spelled. Both are
-  rendered verbatim.
+  else, and a `capitalize` would do the same to the labels. Everything here is
+  rendered verbatim, exactly as it is typed.
+
+  The page title is `Now`, with the one capital. The labels, `lately`,
+  `updated` and the credit stay lowercase because that is how they are meant
+  to read, and titles and creators are written the way their names are
+  actually spelled. The rail's own entry is a separate string in
+  src/data/siteContent.js and is not affected by any of this.
 */
 
 import untermRadCover from '../assets/now/unterm-rad.jpg'
@@ -45,7 +49,7 @@ import fuzaoCover from '../assets/now/fuzao.jpg'
 import gravityCover from '../assets/now/gravity.jpg'
 
 export const nowContent = {
-  title: 'now',
+  title: 'Now',
 
   /* Maintained by hand, on purpose. It says when this page was last true, not
      what day it is being read — `new Date()` here would make the page claim to
@@ -55,17 +59,20 @@ export const nowContent = {
   /* Six entries, read in pairs: the grid is two columns on a wide screen and
      one on a narrow one, and this order is the reading order in both.
 
-     `note` is the whole of the comment — there is no "my take" or "verdict"
-     label above it. Two entries have none, because they have not been finished
-     and there is nothing to say yet; those render the title and creator and
-     stop rather than being given something to say. */
+     Every entry is a label, a cover, a title and a creator, and stops there.
+     The personal comments that used to sit under four of them have been taken
+     off the page: `note` is null on all six, and NowPage renders nothing at
+     all for a null one. The field and the markup behind it are kept rather
+     than deleted — putting a string back on any entry brings its comment back
+     and nothing else has to move. There is no "my take" or "verdict" label to
+     go with it; there never was one. */
   items: [
     {
       id: 'unterm-rad',
       label: 'just finished',
       title: 'Unterm Rad',
       creator: 'Hermann Hesse',
-      note: "some of the things he describes remind me what i'm scared about. but it's very accessible and easy to read.",
+      note: null,
       cover: untermRadCover,
       shape: 'portrait',
     },
@@ -83,7 +90,7 @@ export const nowContent = {
       label: 'last watched',
       title: 'You can see everything',
       creator: 'Nathan Fielder',
-      note: 'product of everyone wanting to be completely right and objective.',
+      note: null,
       cover: youCanSeeEverythingCover,
       shape: 'portrait',
     },
@@ -101,7 +108,7 @@ export const nowContent = {
       label: 'on repeat',
       title: '浮躁',
       creator: '王菲',
-      note: 'this album makes me feel 浮躁 and irrational.',
+      note: null,
       cover: fuzaoCover,
       shape: 'square',
     },
@@ -110,7 +117,7 @@ export const nowContent = {
       label: 'favorites (for now)',
       title: 'Gravity',
       creator: 'Galdive',
-      note: 'reminds me of coming home from elementary school and watching tom and jerry. makes me really nostalgic.',
+      note: null,
       cover: gravityCover,
       shape: 'square',
     },
