@@ -4,7 +4,7 @@ import { useTheme } from '../hooks/useTheme.js'
 
 /** True when `path` is the section `item` stands for. About owns the experience
  * write-ups and Projects owns the project write-ups, so a detail page keeps its
- * section lit rather than leaving the nav blank.
+ * section lit rather than leaving the nav blank. Now owns only itself.
  *
  * Only an entry with `to` can be current. Resume hands over a file and GitHub
  * and LinkedIn leave the site: none of the three is a page of this site, so
@@ -101,7 +101,7 @@ function ThemeToggle({ className, labelClassName, iconSize }) {
 }
 
 /**
- * The fixed left rail: logo, then the six entries in two groups, then the theme
+ * The fixed left rail: logo, then the entries in two groups, then the theme
  * button. Desktop only — under 768px it is display:none, so it cannot be
  * reached by pointer or by Tab, and the compact top bar below is the one
  * navigation on the page.
@@ -168,8 +168,8 @@ export function SiteRail({ items, dormant }) {
 
 /**
  * The compact top bar for under 768px. Two rows: the original logo, then the
- * seven controls as icons — the same drawings the rail uses, at 28px inside a
- * 44px tap target.
+ * controls as icons — the same drawings the rail uses, at 28px inside a 44px
+ * tap target.
  *
  * Not a row of words. There is no permanent text here and nothing that depends
  * on hover: one tap navigates, downloads or switches the theme, and no tap is

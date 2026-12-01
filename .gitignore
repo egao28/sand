@@ -56,10 +56,16 @@ next-env.d.ts
 /*.png
 
 # Design handoff packs dropped in the working tree while a round of changes is
-# being implemented (website_implementation_handoff/, website_refinement_v3/).
-# They are the designer's source material, not the site's: the SVGs that matter
-# are carried into src/components/icons/ as geometry, and committing the packs
-# would add megabytes of PNG previews the build never reads. Ignored rather
-# than merely untracked so `git add -A` cannot sweep them into a commit.
+# being implemented (website_implementation_handoff/, website_refinement_v3/,
+# Now_Page_Claude_Pack/). They are the designer's source material, not the
+# site's: the SVGs that matter are carried into src/components/icons/ as
+# geometry, and committing the packs would add megabytes of PNG previews the
+# build never reads. Ignored rather than merely untracked so `git add -A`
+# cannot sweep them into a commit.
+#
+# The one thing a pack can carry that the site does need is a real asset — the
+# /now covers came in Now_Page_Claude_Pack/ and live in src/assets/now/ now.
+# Those are copied in and committed; the pack itself still is not.
 /website_implementation_handoff/
 /website_refinement_v3/
+/Now_Page_Claude_Pack/

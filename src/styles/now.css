@@ -1,0 +1,255 @@
+/*
+  Scoped styles for /now. Namespace `.now-*`, which appears nowhere in
+  assets/styles.css, about-projects.css or site-nav.css, so no rule here can
+  reach the homepage, /about, /projects, /contact or any detail page.
+
+  Design tokens (--paper, --ink, --ink-soft, --ink-muted, --rule, --serif,
+  --sans, --mono, --accent-link) come from :root in assets/styles.css, and both
+  themes get them from there — nothing below sets a colour of its own.
+
+  The page is the site's existing layout, not a new one:
+
+    container   `.page-shell` — the same left edge, 1000px limit and 96px
+                above the title that /about, /projects and /contact take.
+    title       `.page-shell-title` plus the Alegreya scale in typography.css,
+                which also sets the size of each entry's title.
+    labels      the mono 13px the rest of the site uses for a kicker, with one
+                difference: no `text-transform`. See the note on it below.
+    rules       `--rule` hairlines, as on /projects.
+
+  Nothing here draws a card, a border around an entry, a fill, a shadow, a
+  corner radius, a tilt, a polaroid frame or a hover lift.
+*/
+
+.now-inner {
+  padding: 0 0 6rem;
+}
+
+.now-title {
+  font-family: var(--serif);
+  letter-spacing: -0.01em;
+  /* Mobile only: from 768px up the gap under the title is
+     `--shell-title-gap`, shared with the other three page titles. */
+  margin-bottom: 1.6rem;
+}
+
+/* The date line, directly under the title. There is no subtitle, tagline or
+   introductory sentence between the two — this is the whole of the head of
+   the page. */
+.now-updated {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------ the shelf -- */
+
+/* Two columns on a wide screen, in three rows. `minmax(0, 1fr)` rather than
+   `1fr`: a grid column's default minimum is its content, so a long title with
+   no space in it would otherwise push the column — and the page — wider than
+   the container. */
+.now-shelf {
+  list-style: none;
+  margin: 3.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Columns further apart than rows, so the pairs read as pairs. */
+  column-gap: 72px;
+  row-gap: 56px;
+}
+
+.now-entry {
+  /* The entry is not a hover target and is not itself a link: everything in it
+     is text that is readable without pointing at it. */
+  min-width: 0;
+}
+
+/* The kicker above each entry, and the heading over `lately`.
+
+   The site's other kickers are uppercased in CSS. This one is not, on purpose:
+   `text-transform` here would take `favorites (for now)` up with everything
+   else and — more to the point — the same habit applied anywhere near the
+   entry titles below would lowercase `Hermann Hesse` and `Martyr!`. Every
+   string on this page is rendered exactly as it is written in
+   src/data/nowContent.js, and the casing decisions live there. */
+.now-entry-label {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  margin-bottom: 1.1rem;
+}
+
+/* --- the cover ----------------------------------------------------------- */
+
+/* The slot, not the image. `aspect-ratio` reserves the space whether or not
+   anything is drawn in it, which is what keeps an entry that is still waiting
+   for its artwork from collapsing to its text.
+
+   It is a nominal shape, not a promise about any particular file: a cover
+   taller than the ratio pushes the box down to its own height, and one
+   shorter sits top-aligned with the remainder left empty. Both are wanted. A
+   cover is never cropped or stretched to the reserve, and a record sleeve a
+   little off square still leaves its row's two titles level.
+
+   Width is capped rather than filled. The column is around 460px at the
+   widest, and a book cover blown up to that would be the biggest thing on a
+   page whose point is the writing underneath it. */
+.now-cover {
+  width: 100%;
+  max-width: 210px;
+  aspect-ratio: var(--now-cover-ratio);
+  margin-bottom: 1.1rem;
+}
+
+/* The two proportions, and the only thing `shape` decides. They size the empty
+   state; a cover that is present is drawn at its own ratio, which is what
+   keeps the words on a jacket or a poster uncropped. */
+.now-cover--portrait {
+  --now-cover-ratio: 2 / 3;
+}
+
+.now-cover--square {
+  --now-cover-ratio: 1 / 1;
+}
+
+/* The image. `height: auto` overrides the slot's reserved ratio with the
+   file's own, so the slot is a minimum shape and never a crop: nothing is
+   stretched, squashed or cut to fit it. */
+.now-cover-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* The waiting state. One flat tone a single step off the page — the same
+   `--paper2` that backs the site's other placeholders, so it follows the theme
+   — and nothing else: no frame, no icon, no diagonal, and no text telling a
+   visitor that something is missing. */
+.now-cover-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper2);
+}
+
+/* --- the words ----------------------------------------------------------- */
+
+/* A <p>, not a heading: the label above it is the entry's heading, and a
+   second one here would put two headings on one entry. Size, line-height and
+   weight come from the Alegreya scale in typography.css, which is imported
+   after this file and owns every heading size on the site; it puts this in the
+   same bucket as an institution heading on /about. */
+.now-entry-title {
+  font-family: var(--serif);
+}
+
+.now-entry-creator {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-top: 0.45rem;
+}
+
+/* The comment, and the whole of it — there is no `my take` or `verdict` label
+   above this, and an entry without one renders nothing here at all. */
+.now-entry-note {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 46ch;
+  margin-top: 0.7rem;
+}
+
+/* ----------------------------------------------------------- lately ------ */
+
+/* Full width under the grid, with a hairline above it: it is a different kind
+   of thing from the six, not a seventh entry, and the rule is what says so.
+   `--rule` is the divider token /projects already separates entries with. */
+.now-lately {
+  margin-top: 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.now-lately-text {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  /* A reading width, independent of the container: the paragraph runs the full
+     width of the page otherwise, and a line that long is hard to track back
+     to the start of the next one. */
+  max-width: 62ch;
+}
+
+/* ----------------------------------------------------------- credit ------ */
+
+/* The last line on the page. Quiet, small, and not a footer: no rule above it,
+   no row of links beside it. */
+.now-credit {
+  margin-top: 3.5rem;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+/* Only the word `tom` is the link, not the sentence. Marked the same way the
+   experience headings on /about mark theirs: underline in the accent, nothing
+   else — no button, no frame and no arrow. */
+.now-credit-link {
+  color: var(--accent-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 0.2s ease;
+}
+
+.now-credit-link:hover,
+.now-credit-link:focus-visible {
+  color: var(--ink);
+}
+
+/* ======================================================== motion ========= */
+
+@media (prefers-reduced-motion: reduce) {
+  .now-credit-link {
+    transition: none;
+  }
+}
+
+/* ===================================================== responsive ======== */
+
+/* Below 900px the two columns become one. The grid is written in source order,
+   so the single column is the reading order the pairs already had: just
+   finished, currently reading, last watched, want to watch next, on repeat,
+   favorites. Nothing is reordered and nothing is hidden. */
+@media (max-width: 899px) {
+  .now-shelf {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 44px;
+    margin-top: 2.75rem;
+  }
+  .now-cover {
+    max-width: 180px;
+  }
+  .now-entry-note,
+  .now-lately-text {
+    font-size: 16px;
+    max-width: none;
+  }
+}
+
+/* The phone's space above the title. /about takes its own from
+   `.page--secondary #about .sec-inner` in assets/styles.css; this page has no
+   such rule of its own, and from 768px up it takes the shell's 96px instead. */
+@media (max-width: 767px) {
+  .now-inner {
+    padding-top: 2.5rem;
+  }
+}
